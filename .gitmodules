@@ -1,0 +1,4 @@
+[submodule "dwhbll"]
+	path = dwhbll
+	url = https://github.com/dawn-winery/dwhbll.git
+	branch = windows-comp
