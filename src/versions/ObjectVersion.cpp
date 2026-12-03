@@ -3,9 +3,11 @@
 
 #include <versions/ObjectVersion.h>
 
+#include <type_traits>
+#include <utility>
+
 #if __cpp_impl_reflection >= 202506L
 #include <meta>
-#include <type_traits>
 #endif
 
 namespace modelparse::versions {
@@ -13,18 +15,12 @@ namespace modelparse::versions {
 namespace {
 
 template <typename Version>
-std::string version_name(typename Version::self_storage_t number) {
+std::string version_name(std::underlying_type_t<Version> number) {
 #if __cpp_impl_reflection >= 202506L
-    constexpr auto context = std::meta::access_context::current();
-    template for (constexpr auto member : std::define_static_array(
-                      std::meta::members_of(^^Version, context))) {
-        if constexpr (std::meta::is_variable(member)) {
-            if constexpr (std::is_same_v<std::remove_cvref_t<decltype([:member:])>,
-                                        typename Version::ct>) {
-                if (number == [:member:].discriminant()) {
-                    return std::string(std::meta::identifier_of(member));
-                }
-            }
+    template for (constexpr auto member :
+                  std::define_static_array(std::meta::enumerators_of(^^Version))) {
+        if (number == std::to_underlying([:member:])) {
+            return std::string(std::meta::identifier_of(member));
         }
     }
 #endif
@@ -35,10 +31,11 @@ std::string version_name(typename Version::self_storage_t number) {
 
 std::string FPackageFileVersion::to_string() const {
     if (file_version_ue5 >= static_cast<std::int32_t>(
-            EUnrealEngineObjectUE5Version::INITIAL_VERSION.discriminant())) {
-        return version_name<EUnrealEngineObjectUE5Version>(file_version_ue5);
+            std::to_underlying(EUnrealEngineObjectUE5Version::INITIAL_VERSION))) {
+        return version_name<EUnrealEngineObjectUE5Version>(
+            static_cast<std::uint32_t>(file_version_ue5));
     }
-    if (file_version_ue4 >= EUnrealEngineObjectUE4Version::OLDEST_LOADABLE_PACKAGE.discriminant()) {
+    if (file_version_ue4 >= std::to_underlying(EUnrealEngineObjectUE4Version::OLDEST_LOADABLE_PACKAGE)) {
         return version_name<EUnrealEngineObjectUE4Version>(file_version_ue4);
     }
     return version_name<EUnrealEngineObjectUE3Version>(file_version_ue3);

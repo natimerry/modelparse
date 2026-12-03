@@ -1,10 +1,15 @@
 #include <random>
 #include <objects/FGuid.h>
+#include <dwhbll/files/parse_utils.h>
+
+#include "../../dwhbll/include/dwhbll/files/parse_utils.h"
+#include "../../dwhbll/include/dwhbll/files/filejar/file.h"
+#include "../../dwhbll/include/dwhbll/sanify/coroutines.h"
 
 modelparse::objects::FGuid::FGuid(std::string hexstring) {
 
-    const auto parse_hex = [](int pos, int n, uint32_t &ptr) {
-        const auto part = std::string_view{hexString}.substr(pos,n);
+    const auto parse_hex = [hexstring](int pos, int n, uint32_t &ptr) {
+        const auto part = std::string_view{hexstring}.substr(pos,n);
         const auto end = part.data() + part.size();
         const auto [next, error] = std::from_chars(part.data(), end, ptr, 16);
         if (error != std::errc{} || next != end)
@@ -18,17 +23,18 @@ modelparse::objects::FGuid::FGuid(std::string hexstring) {
 }
 
 modelparse::objects::FGuid::FGuid(std::span<uint8_t>& bytes) {
-    this->A = read_u32(bytes);
-    this->B = read_u32(bytes);
-    this->C = read_u32(bytes);
-    this->D = read_u32(bytes);
+
+    this->A = dwhbll::files::read_u32_le(bytes);
+    this->B = dwhbll::files::read_u32_le(bytes);
+    this->C = dwhbll::files::read_u32_le(bytes);
+    this->D = dwhbll::files::read_u32_le(bytes);
 }
 
 auto modelparse::objects::FGuid::random() -> FGuid {
     std::mt19937 rng{std::random_device{}()};
-    this->A = rng();
-    this->A = rng();
-    this->B = rng();
-    this->C = rng();
-    this->D = rng();
+    auto A = rng();
+    auto B = rng();
+    auto C = rng();
+    auto D = rng();
+    return FGuid(A, B, C, D);
 }
