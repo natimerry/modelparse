@@ -1,3 +1,7 @@
 /CUE4Parse/
 /build/
 /__cmake_systeminformation/
+/cmake-build-*/
+/.cache/
+/.clice/
+/TODO.md
