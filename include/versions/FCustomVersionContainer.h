@@ -1,9 +1,16 @@
+#pragma once
+
+#include <concepts>
+#include <ranges>
+#include <span>
 #include <vector>
 
-#include "FCustomVersion.h"
+#include <dwhbll/stl_ext/result.h>
+#include <modeparse_err.h>
+#include <versions/FCustomVersion.h>
 
 
-enum class ECustomVersionSerializationFormat  {
+enum class ECustomVersionSerializationFormat {
     Unknown,
     Guids,
     Enums,
@@ -11,10 +18,13 @@ enum class ECustomVersionSerializationFormat  {
 
     Latest = Optimized // should be changed
 };
+
 namespace modelparse::serialisation {
     struct FCustomVersionContainer {
     public:
         std::vector<FCustomVersion> versions;
+
+        FCustomVersionContainer() = default;
 
         template<std::ranges::input_range R>
             requires std::convertible_to<
@@ -24,6 +34,7 @@ namespace modelparse::serialisation {
             : versions(std::from_range, range) {
         }
 
-        FCustomVersionContainer(std::span<dwhbll::sanify::u8> bytes, ECustomVersionSerializationFormat format);
+        [[nodiscard]] static dwhbll::stl_ext::Result<FCustomVersionContainer, error::Errors> from_bytes(
+            std::span<dwhbll::sanify::u8> &bytes, ECustomVersionSerializationFormat format);
     };
 }

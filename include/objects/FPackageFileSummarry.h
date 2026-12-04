@@ -1,4 +1,10 @@
+#pragma once
+
+#include <span>
+
 #include <dwhbll/sanify/types.h>
+#include <dwhbll/stl_ext/result.h>
+#include <modeparse_err.h>
 #include <versions/ObjectVersion.h>
 
 using namespace dwhbll::sanify;
@@ -9,7 +15,8 @@ public:
   const i32 name_count;
   const i32 net_object_count;
 
-  FGenerationInfo(std::span<u8> &data);
+  [[nodiscard]] static auto from_bytes(std::span<u8>& data)
+      -> dwhbll::stl_ext::Result<FGenerationInfo, error::Errors>;
 };
 
 struct FPackageFileSummarry {

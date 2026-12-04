@@ -1,36 +1,44 @@
-#include <random>
 #include <objects/FGuid.h>
 #include <dwhbll/files/parse_utils.h>
+#include <dwhbll/sanify/types.h>
 
-#include "../../dwhbll/include/dwhbll/files/parse_utils.h"
-#include "../../dwhbll/include/dwhbll/files/filejar/file.h"
-#include "../../dwhbll/include/dwhbll/sanify/coroutines.h"
+#include <charconv>
+#include <initializer_list>
+#include <random>
 
-modelparse::objects::FGuid::FGuid(std::string hexstring) {
+using namespace dwhbll::sanify;
+using namespace dwhbll::stl_ext;
 
-    const auto parse_hex = [hexstring](int pos, int n, uint32_t &ptr) {
-        const auto part = std::string_view{hexstring}.substr(pos,n);
-        const auto end = part.data() + part.size();
-        const auto [next, error] = std::from_chars(part.data(), end, ptr, 16);
-        if (error != std::errc{} || next != end)
-            throw std::invalid_argument("invalid hex digits");
-    };
+namespace modelparse::objects {
 
-    parse_hex(0,8,this->A);
-    parse_hex(8,8,this->B);
-    parse_hex(16,8,this->C);
-    parse_hex(24,8,this->D);
+auto FGuid::from_hex(std::string_view hex) -> Result<FGuid, error::Errors> {
+    constexpr std::size_t digits_per_word = 8;
+    FGuid guid;
+    if (hex.size() < 2 * size) {
+        return Err(error::Errors::PARSING_ERROR);
+    }
+
+    for (auto* word : {&guid.A, &guid.B, &guid.C, &guid.D}) {
+        const auto end = hex.data() + digits_per_word;
+        const auto [next, status] = std::from_chars(hex.data(), end, *word, 16);
+        if (status != std::errc{} || next != end) {
+            return Err(error::Errors::PARSING_ERROR);
+        }
+        hex.remove_prefix(digits_per_word);
+    }
+    return Ok(guid);
 }
 
-modelparse::objects::FGuid::FGuid(std::span<uint8_t>& bytes) {
-
-    this->A = dwhbll::files::read_u32_le(bytes);
-    this->B = dwhbll::files::read_u32_le(bytes);
-    this->C = dwhbll::files::read_u32_le(bytes);
-    this->D = dwhbll::files::read_u32_le(bytes);
+auto FGuid::from_bytes(std::span<std::uint8_t>& bytes) -> Result<FGuid, error::Errors> {
+    if (bytes.size() < size) {
+        return Err(error::Errors::PARSING_ERROR);
+    }
+    using dwhbll::files::read_u32_le;
+    return Ok(FGuid{read_u32_le(bytes), read_u32_le(bytes),
+                    read_u32_le(bytes), read_u32_le(bytes)});
 }
 
-auto modelparse::objects::FGuid::random() -> FGuid {
+auto FGuid::random() -> FGuid {
     std::mt19937 rng{std::random_device{}()};
     auto A = rng();
     auto B = rng();
@@ -38,3 +46,5 @@ auto modelparse::objects::FGuid::random() -> FGuid {
     auto D = rng();
     return FGuid(A, B, C, D);
 }
+
+} // namespace modelparse::objects

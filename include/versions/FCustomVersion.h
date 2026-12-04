@@ -1,6 +1,8 @@
 
-#include "dwhbll/sanify/types.h"
-#include "objects/FGuid.h"
+#pragma once
+
+#include <dwhbll/sanify/types.h>
+#include <objects/FGuid.h>
 
 namespace modelparse::serialisation {
 struct FCustomVersion {

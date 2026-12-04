@@ -2,6 +2,7 @@
 // C++ port of CUE4Parse/UE4/Versions/ObjectVersion.cs from CUE4Parse (099b91b).
 
 #include <versions/ObjectVersion.h>
+#include <dwhbll/sanify/types.h>
 
 #include <type_traits>
 #include <utility>
@@ -9,6 +10,9 @@
 #if __cpp_impl_reflection >= 202506L
 #include <meta>
 #endif
+
+using namespace dwhbll::sanify;
+using namespace dwhbll::stl_ext;
 
 namespace modelparse::versions {
 

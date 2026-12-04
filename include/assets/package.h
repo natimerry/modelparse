@@ -1,8 +1,10 @@
 
 
-#include "dwhbll/sanify/types.h"
-#include "dwhbll/stl_ext/option.h"
-#include "dwhbll/stl_ext/result.h"
+#pragma once
+
+#include <dwhbll/sanify/types.h>
+#include <dwhbll/stl_ext/option.h>
+#include <dwhbll/stl_ext/result.h>
 #include <modeparse_err.h>
 #include <memory>
 #include <span>

@@ -1,8 +1,12 @@
 #include <assets/package.h>
 #include <dwhbll/files/binary_file.h>
+#include <dwhbll/sanify/types.h>
 
 #include <cerrno>
 #include <utility>
+
+using namespace dwhbll::sanify;
+using namespace dwhbll::stl_ext;
 
 namespace modelparse::assets {
 

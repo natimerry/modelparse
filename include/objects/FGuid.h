@@ -2,14 +2,18 @@
 // Created by soham on 12/3/2026.
 //
 
-#ifndef MODELPARSE_FGUID_H
-#define MODELPARSE_FGUID_H
+#pragma once
+
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <span>
 #include <format>
-#include <string>
+#include <string_view>
 #include <meta>
+
+#include <dwhbll/stl_ext/result.h>
+#include <modeparse_err.h>
 
 enum EGuidFormats {
     Digits, // "00000000000000000000000000000000"
@@ -25,7 +29,7 @@ enum EGuidFormats {
 namespace modelparse::objects {
     struct FGuid {
     public:
-        std::size_t size = sizeof(uint32_t) * 4;
+        static constexpr std::size_t size = sizeof(std::uint32_t) * 4;
 
         uint32_t A, B, C, D;
 
@@ -38,9 +42,11 @@ namespace modelparse::objects {
         FGuid(uint32_t a, uint32_t b, uint32_t c, uint32_t d) : A(a), B(b), C(c), D(d) {
         }
 
-        FGuid(std::string hexstring);
+        [[nodiscard]] static auto from_hex(std::string_view hex)
+            -> dwhbll::stl_ext::Result<FGuid, error::Errors>;
 
-        FGuid(std::span<uint8_t> &bytes);
+        [[nodiscard]] static auto from_bytes(std::span<std::uint8_t>& bytes)
+            -> dwhbll::stl_ext::Result<FGuid, error::Errors>;
 
         [[nodiscard]] static auto random() -> FGuid;
 
@@ -106,4 +112,3 @@ struct std::formatter<modelparse::objects::FGuid, char> {
 
 
 //TODO: create a formatter
-#endif //MODELPARSE_FGUID_H
